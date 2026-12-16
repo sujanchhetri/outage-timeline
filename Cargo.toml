@@ -1,0 +1,15 @@
+[package]
+name = "outage-timeline"
+version = "1.0.0"
+edition = "2021"
+description = "Builds the animated timeline of famous internet and IT outages from TOML data"
+license = "MIT"
+repository = "https://github.com/sujanchhetri/outage-timeline"
+publish = false
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"
+
+[profile.release]
+strip = true

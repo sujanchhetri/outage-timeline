@@ -1,0 +1,455 @@
+# Famous internet and IT outages, oldest first.
+#
+# Every fact here comes from the linked source. Prefer the company's own
+# postmortem; use regulator reports or reputable reporting when there isn't one.
+#
+# id             lowercase letters, digits and '-' (used for #o-<id> deep links)
+# date           YYYY-MM-DD (UTC where the source gives a time)
+# category       config · bgp-dns · software · capacity · hardware · security
+# duration       how long it lasted, in words, as the source states it
+# duration_hours optional number for the duration chart; leave it out when the
+#                source gives no clear figure
+# stat           one headline number; stat_label says what it means
+# cause          the root cause in plain English
+# lesson         the takeaway for people who run systems
+# source         who published it; source_url must be https://
+
+[[outage]]
+id = "knight-capital"
+date = "2012-08-01"
+company = "Knight Capital"
+short = "Knight"
+title = "A dormant trading function wakes up"
+duration = "45 minutes after the market opened"
+duration_hours = 0.75
+stat = "$460M+"
+stat_label = "lost in 45 minutes"
+category = "software"
+cause = "New code was deployed incorrectly to Knight's order router, which still held a defective function left over from 2005. Certain orders triggered that old code and the router could not tell when orders had been filled, so it sent more than 4 million orders while trying to fill 212 customer orders."
+lesson = "Delete dead code instead of leaving it switched off, and verify that a deploy reached every server. A partial rollout is its own kind of release."
+source = "U.S. SEC"
+source_url = "https://www.sec.gov/news/press-release/2013-222"
+
+[[outage]]
+id = "dyn-ddos"
+date = "2016-10-21"
+company = "Dyn"
+title = "The Mirai botnet floods a DNS provider"
+duration = "About 6 hours, in two waves (7:00 am to 1:00 pm ET)"
+duration_hours = 6
+stat = "10s of M"
+stat_label = "IP addresses tied to the Mirai botnet"
+category = "security"
+cause = "A sophisticated, highly distributed denial-of-service attack hit Dyn's DNS service. Dyn confirmed that one source of the traffic was devices infected by the Mirai botnet. Sites that relied on Dyn for DNS, including Twitter, GitHub and Amazon, were hard to reach."
+lesson = "DNS is a dependency like any other. A second DNS provider, and sensible TTLs, can keep you reachable when one provider is under attack."
+source = "Dyn statement via Infosecurity Magazine"
+source_url = "https://www.infosecurity-magazine.com/news/dyn-statement-ddos-attack"
+
+[[outage]]
+id = "gitlab-database"
+date = "2017-01-31"
+company = "GitLab.com"
+short = "GitLab"
+title = "rm -rf on the wrong database server"
+duration = "About 18 hours"
+duration_hours = 18
+stat = "5,000+"
+stat_label = "projects' recent data lost"
+category = "config"
+cause = "While rebuilding a lagging database replica, an engineer ran the data-directory wipe on the primary instead, removing around 300 GB. The backups turned out to be failing silently: pg_dump 9.2 was running against a 9.6 database, and its failure emails were rejected."
+lesson = "A backup you have never restored is a hope, not a backup. Test restores automatically, and make every failing backup job loud."
+source = "GitLab postmortem"
+source_url = "https://about.gitlab.com/blog/postmortem-of-database-outage-of-january-31/"
+
+[[outage]]
+id = "aws-s3-2017"
+date = "2017-02-28"
+company = "Amazon Web Services"
+short = "AWS"
+title = "One mistyped input takes S3 down in us-east-1"
+duration = "About 4 hours 17 minutes (9:37 AM to 1:54 PM PST)"
+duration_hours = 4.28
+stat = "2 h"
+stat_label = "before AWS's own status page could show it"
+category = "config"
+cause = "While debugging the S3 billing system, an authorised engineer ran a command to remove a few servers. One input was entered incorrectly and a much larger set was removed, including servers behind S3's index and placement subsystems. Both needed full restarts, which took longer than expected."
+lesson = "Tools that remove capacity should do it slowly and refuse to go below a safe minimum. And keep your status page off the infrastructure it reports on."
+source = "AWS post-event summary"
+source_url = "https://aws.amazon.com/message/41926/"
+
+[[outage]]
+id = "british-airways-2017"
+date = "2017-05-27"
+company = "British Airways"
+short = "BA"
+title = "A power supply is unplugged, then plugged back in"
+duration = "Hundreds of flights scrapped over three days"
+stat = "75,000+"
+stat_label = "passengers affected"
+category = "hardware"
+cause = "According to IAG's chief executive, an engineer disconnected a power supply at a data centre near Heathrow, and the surge when it was reconnected caused major damage. 479 flights, 59% of BA's timetable, were cancelled on the first day."
+lesson = "Power procedures deserve the same change control as software. Rehearse the failover you are counting on, including what happens when power comes back."
+source = "Bloomberg via Data Center Knowledge"
+source_url = "https://datacenterknowledge.com/energy-power-supply/british-airways-engineer-wrongly-disconnected-data-center-power-supply"
+
+[[outage]]
+id = "github-2018"
+date = "2018-10-21"
+company = "GitHub"
+title = "43 seconds of network loss, 24 hours of repair"
+duration = "24 hours and 11 minutes of degraded service"
+duration_hours = 24.18
+stat = "43 s"
+stat_label = "network partition that started it"
+category = "hardware"
+cause = "Maintenance on failing optical equipment cut the link between GitHub's US East Coast hub and its main data center for 43 seconds. Orchestrator failed the databases over to the West Coast, so both sides ended up holding writes the other lacked, and restoring from backups took most of a day."
+lesson = "Automatic failover across regions needs guard rails. A short blip can do more damage through the failover than through the blip itself."
+source = "GitHub post-incident analysis"
+source_url = "https://github.blog/news-insights/company-news/oct21-post-incident-analysis/"
+
+[[outage]]
+id = "google-cloud-2019"
+date = "2019-06-02"
+company = "Google Cloud"
+title = "Maintenance automation deschedules the network control plane"
+duration = "Between 3 hours 19 minutes and 4 hours 25 minutes"
+duration_hours = 4.42
+stat = "−30%"
+stat_label = "Google Cloud Storage traffic"
+category = "config"
+cause = "Two normally harmless misconfigurations and a software bug combined. Maintenance automation descheduled network control-plane jobs across several locations at once, BGP routes were withdrawn, and recovery was slowed by configuration data that had to be rebuilt."
+lesson = "Automation needs a blast-radius limit. A job meant for one place should be unable to act on many, and control planes should fail static rather than fail empty."
+source = "Google Cloud incident report"
+source_url = "https://status.cloud.google.com/incident/cloud-networking/19009"
+
+[[outage]]
+id = "cloudflare-2019"
+date = "2019-07-02"
+company = "Cloudflare"
+title = "One regular expression pins every CPU"
+duration = "27 minutes"
+duration_hours = 0.45
+stat = "~100%"
+stat_label = "CPU on HTTP cores worldwide"
+category = "software"
+cause = "A new WAF managed rule contained a regular expression that backtracked enormously, exhausting CPU on every machine serving HTTP and HTTPS. The rules system pushed it globally within seconds, and a CPU-protection safeguard had been removed by mistake weeks earlier."
+lesson = "Stage every global change, even rules and data. Test for performance, not just correctness, and use regex engines that guarantee linear time."
+source = "Cloudflare blog"
+source_url = "https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019"
+
+[[outage]]
+id = "slack-2021"
+date = "2021-01-04"
+company = "Slack"
+title = "First Monday back, and the gateway can't keep up"
+duration = "Unavailable after 7 am PST, degraded until about 10:40 am PST"
+duration_hours = 3.67
+stat = "1,200"
+stat_label = "servers Slack tried to add at once"
+category = "capacity"
+cause = "After the holidays, traffic surged and an AWS Transit Gateway became overloaded because its capacity did not scale fast enough. Packet loss saturated Slack's web tier, and autoscaling plus a bottleneck in the provisioning service made recovery slower."
+lesson = "Know which shared network components sit in your path and how fast they scale. Pre-warm them before predictable peaks."
+source = "Slack Engineering"
+source_url = "https://slack.engineering/slacks-outage-on-january-4th-2021/"
+
+[[outage]]
+id = "azure-ad-2021"
+date = "2021-03-15"
+company = "Microsoft Azure AD"
+short = "Azure AD"
+title = "A signing key marked 'retain' is rotated anyway"
+duration = "At least two hours; most issues mitigated by 9:25 UTC the next day"
+stat = "1"
+stat_label = "key removed despite its 'retain' flag"
+category = "config"
+cause = "An automated system removes signing keys that are no longer in use. A key marked to be retained for a cloud migration was removed because the automation ignored that 'retain' state, so apps stopped trusting tokens signed with it and sign-ins failed across Microsoft services."
+lesson = "Key and certificate rotation is a production change. Make exceptions explicit in code, and test that automation honours them."
+source = "Redmond Channel Partner"
+source_url = "https://rcpmag.com/articles/2021/03/16/what-happened-azure-ad-outage.aspx"
+
+[[outage]]
+id = "fastly-2021"
+date = "2021-06-08"
+company = "Fastly"
+title = "One customer's valid config trips a hidden bug"
+duration = "95% of the network normal within 49 minutes"
+duration_hours = 0.82
+stat = "85%"
+stat_label = "of Fastly's network returned errors"
+category = "software"
+cause = "A software deployment on 12 May introduced a bug that a specific customer configuration could trigger. On 8 June a customer pushed a valid configuration change that met those conditions, and most of the edge network began returning errors."
+lesson = "Latent bugs wait for the right input. Isolate tenants so one configuration cannot fail the whole fleet, and keep fast global rollback ready."
+source = "Fastly blog"
+source_url = "https://fastly.com/blog/summary-of-june-8-outage"
+
+[[outage]]
+id = "facebook-2021"
+date = "2021-10-04"
+company = "Facebook"
+title = "The backbone disconnects itself, and DNS goes with it"
+duration = "Not stated in the postmortem"
+stat = "10s of MW"
+stat_label = "power swings as data centers came back"
+category = "bgp-dns"
+cause = "A command meant to assess backbone capacity during routine maintenance took down every backbone connection, and a bug in the audit tool failed to stop it. With the data centers unreachable, DNS servers withdrew their BGP advertisements, so Facebook disappeared from the internet."
+lesson = "Your out-of-band access must not depend on the network it repairs. Audit tools are safety systems too, so test them like one."
+source = "Engineering at Meta"
+source_url = "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/"
+
+[[outage]]
+id = "roblox-2021"
+date = "2021-10-28"
+company = "Roblox"
+title = "73 hours in the dark over Halloween"
+duration = "73 hours"
+duration_hours = 73
+stat = "50%"
+stat_label = "of normal player numbers, early on day one"
+category = "software"
+cause = "A new Consul streaming feature caused contention under heavy load, and a BoltDB performance problem made Raft log writes very slow. One Consul cluster served every workload, and the monitoring needed to diagnose it also depended on Consul."
+lesson = "Remove circular dependencies between your tools and the systems they watch. Roll out new features in critical infrastructure gradually, under real load."
+source = "Roblox"
+source_url = "https://about.roblox.com/newsroom/2022/01/roblox-return-to-service-10-28-10-31-2021"
+
+[[outage]]
+id = "aws-2021-12"
+date = "2021-12-07"
+company = "Amazon Web Services"
+short = "AWS"
+title = "Retry storms swamp AWS's internal network"
+duration = "About 7 hours (7:30 AM to 2:22 PM PST for network devices)"
+duration_hours = 6.87
+stat = "7 h"
+stat_label = "Route 53 APIs impaired"
+category = "capacity"
+cause = "An automated capacity-scaling activity triggered unexpected behaviour from a large number of clients on AWS's internal network. Their traffic overwhelmed devices between the internal and main networks, and defective back-off logic kept the congestion going."
+lesson = "Back-off with jitter is not optional. Test what every client does at once when a dependency slows down."
+source = "AWS post-event summary"
+source_url = "https://aws.amazon.com/message/12721/"
+
+[[outage]]
+id = "atlassian-2022"
+date = "2022-04-05"
+company = "Atlassian"
+title = "A cleanup script deletes customer sites"
+duration = "Up to 14 days for some customers"
+duration_hours = 336
+stat = "775"
+stat_label = "customers lost access"
+category = "config"
+cause = "A script meant to delete a legacy app was run with site IDs instead of app IDs. The deletion API accepted both without warning, so 883 whole sites were deleted. Restoring them one by one took until 18 April."
+lesson = "Make deletes soft by default and APIs explicit about what an ID refers to. Practise restoring many customers at once, not just one."
+source = "Atlassian post-incident review"
+source_url = "https://www.atlassian.com/blog/how-we-build/post-incident-review-april-2022-outage"
+
+[[outage]]
+id = "cloudflare-2022"
+date = "2022-06-21"
+company = "Cloudflare"
+title = "Reordered BGP policy terms cut off 19 data centers"
+duration = "About 75 minutes (06:27 to 07:42 UTC)"
+duration_hours = 1.25
+stat = "50%"
+stat_label = "of requests, from 4% of the network"
+category = "bgp-dns"
+cause = "A change to prefix advertisement policies reordered their terms, placing a reject-all rule above the site-local prefixes. A critical subset of prefixes was withdrawn, taking 19 of Cloudflare's busiest data centers offline."
+lesson = "Network policy is code. Review the order of rules, roll out to your busiest sites last, and use commit-confirm so a bad change rolls itself back."
+source = "Cloudflare blog"
+source_url = "https://blog.cloudflare.com/cloudflare-outage-on-june-21-2022/"
+
+[[outage]]
+id = "rogers-2022"
+date = "2022-07-08"
+company = "Rogers"
+title = "A deleted filter floods Canada's core routers"
+duration = "About 26 hours (04:58 EDT 8 July to 07:00 EDT 9 July)"
+duration_hours = 26
+stat = "12M+"
+stat_label = "customers lost wireless and wireline"
+category = "config"
+cause = "During an upgrade, staff deleted a routing filter from distribution routers. One router then released over 900,000 routes into core routers built for about 10,000, and they crashed. A risk tool had rated the change 'Low', so it skipped extra review and lab testing. 911 calling failed too."
+lesson = "Risk scores are opinions. Protect core routers against route floods, and keep a management network that survives when production does not."
+source = "CRTC (Xona Partners report)"
+source_url = "https://crtc.gc.ca/eng/publications/reports/xona2024.htm"
+
+[[outage]]
+id = "optus-2023"
+date = "2023-11-08"
+company = "Optus"
+title = "Routing updates trip safety limits on about 90 routers"
+duration = "About 12 hours (4:05 am to 4:00 pm AEDT)"
+duration_hours = 12
+stat = "10.2M"
+stat_label = "subscribers affected"
+category = "bgp-dns"
+cause = "Optus said routing information from an international peering network, after a routine software upgrade, exceeded preset safety levels on key routers, which disconnected from the core. At least 2,697 Triple Zero calls could not connect. Singtel and Cisco disputed parts of that account."
+lesson = "Safety limits that disconnect a router can take a whole network down at once. Know what your failsafes do in aggregate, and keep remote access to network tools during a core outage."
+source = "Australian Senate committee report"
+source_url = "https://www.aph.gov.au/Parliamentary_Business/Committees/Senate/Environment_and_Communications/OptusNetworkOutage/Report/Chapter_2_-_The_Optus_network_outage"
+
+[[outage]]
+id = "crowdstrike-2024"
+date = "2024-07-19"
+company = "CrowdStrike"
+title = "A content update blue-screens Windows worldwide"
+duration = "Days; ~99% of sensors back online by 29 July"
+stat = "8.5M"
+stat_label = "Windows devices crashed"
+category = "software"
+cause = "A Rapid Response Content update for the Falcon sensor provided 21 input fields to code that expected 20. The mismatch caused an out-of-bounds memory read inside a kernel driver, crashing Windows machines at boot. Microsoft estimated 8.5 million devices, under one percent of all Windows machines."
+lesson = "Content and config pushes are deploys. Stage them in rings, validate inputs at the boundary, and let customers choose when updates land."
+source = "CrowdStrike root cause analysis"
+source_url = "https://crowdstrike.com/wp-content/uploads/2024/08/Executive-Summary_Root-Cause-Analysis_Channel-File-291.pdf"
+
+[[outage]]
+id = "heroku-2025"
+date = "2025-06-10"
+company = "Heroku"
+title = "An OS update nobody scheduled restarts the network"
+duration = "Up to 24 hours for many customers"
+duration_hours = 24
+stat = "24 h"
+stat_label = "of downtime for many customers"
+category = "software"
+cause = "An automated OS update ran on production hosts when it should have been disabled, restarting networking services. A legacy script only restored routes at first boot, so dynos lost outbound connectivity. Heroku's status page and internal tools ran on the same infrastructure."
+lesson = "Nothing should change production outside your deploy pipeline, including the OS. Keep your incident tools and status page on separate infrastructure."
+source = "Heroku blog"
+source_url = "https://www.heroku.com/blog/summary-of-june-10-outage/"
+
+[[outage]]
+id = "google-cloud-2025"
+date = "2025-06-12"
+company = "Google Cloud"
+title = "Blank fields crash Service Control everywhere"
+duration = "About 7½ hours (10:51 to 18:18 US/Pacific)"
+duration_hours = 7.45
+stat = "2 weeks"
+stat_label = "the unflagged code waited (29 May → 12 Jun)"
+category = "software"
+cause = "A policy change inserted blank fields into tables Service Control reads. They hit a null pointer in code added on 29 May that was not behind a feature flag, and Service Control crash-looped globally. Recovery in us-central1 was slow because restarts overloaded the datastore without randomised back-off."
+lesson = "Put new code paths behind flags, replicate global data gradually, and fail open where you can. Restarts need jittered back-off too."
+source = "Google Cloud incident report"
+source_url = "https://status.cloud.google.com/incidents/ow5i3PPK96RduMcb1SsW"
+
+[[outage]]
+id = "cloudflare-1111-2025"
+date = "2025-07-14"
+company = "Cloudflare 1.1.1.1"
+short = "1.1.1.1"
+title = "A month-old config error withdraws the resolver"
+duration = "62 minutes"
+duration_hours = 1.03
+stat = "38 days"
+stat_label = "the mistake lay dormant (6 Jun → 14 Jul)"
+category = "bgp-dns"
+cause = "A June change accidentally linked 1.1.1.1's prefixes to a pre-production service. On 14 July an unrelated change to that service triggered a global refresh, the resolver's prefixes were withdrawn globally, and the public DNS resolver went dark."
+lesson = "Legacy config systems hide surprising links. Use progressive, health-checked rollouts even for 'unrelated' changes, and alarm on prefixes disappearing."
+source = "Cloudflare blog"
+source_url = "https://blog.cloudflare.com/cloudflare-1-1-1-1-incident-on-july-14-2025"
+
+[[outage]]
+id = "aws-dynamodb-2025"
+date = "2025-10-20"
+company = "Amazon Web Services"
+short = "AWS"
+title = "A DNS race condition empties DynamoDB's endpoint"
+duration = "About 14½ hours (11:48 PM PDT 19 Oct to 2:20 PM PDT 20 Oct)"
+duration_hours = 14.53
+stat = "0"
+stat_label = "IP addresses left in the DNS record"
+category = "bgp-dns"
+cause = "A latent race condition in DynamoDB's automated DNS management let an old plan overwrite a newer one, and cleanup then deleted it. The record for dynamodb.us-east-1.amazonaws.com was left empty, and failures cascaded into EC2, load balancers, Lambda and more."
+lesson = "Automation that writes DNS must never publish an empty answer. Guard against stale plans, and know which of your services quietly depend on one regional endpoint."
+source = "AWS post-event summary"
+source_url = "https://aws.amazon.com/message/101925"
+
+[[outage]]
+id = "azure-front-door-2025"
+date = "2025-10-29"
+company = "Microsoft Azure Front Door"
+short = "Azure Front Door"
+title = "Incompatible config sails past the safety checks"
+duration = "Nearly nine hours"
+duration_hours = 9
+stat = "~45 min"
+stat_label = "new config propagation time, as a safeguard"
+category = "config"
+cause = "Config changes across two control-plane versions produced incompatible metadata. The data-plane failure was asynchronous, so health checks passed during rollout and the bad config became the 'last known good'. A software defect also let the deployment bypass safety validations."
+lesson = "Validation must wait long enough to see delayed failures. Your 'last known good' snapshot is only good if it can't be overwritten by a bad push."
+source = "Microsoft Azure Networking Blog"
+source_url = "https://techcommunity.microsoft.com/blog/azurenetworkingblog/azure-front-door-implementing-lessons-learned-following-october-outages/4479416"
+
+[[outage]]
+id = "cloudflare-2025-11"
+date = "2025-11-18"
+company = "Cloudflare"
+title = "A doubled feature file panics the proxy"
+duration = "About 5¾ hours (11:20 to 17:06 UTC)"
+duration_hours = 5.77
+stat = "200"
+stat_label = "feature limit the file blew past (~60 normally)"
+category = "config"
+cause = "A change to database permissions made a query return duplicate rows, doubling the Bot Management feature file. The proxy had a hard limit of 200 features, so the oversized file made it panic and return 5xx errors. The file regenerated every five minutes, so failures came and went at first."
+lesson = "Treat your own generated config files like untrusted user input: validate size and shape, and fall back to the last good version instead of crashing."
+source = "Cloudflare blog"
+source_url = "https://blog.cloudflare.com/18-november-2025-outage/"
+
+[[outage]]
+id = "cloudflare-2025-12"
+date = "2025-12-05"
+company = "Cloudflare"
+title = "A killswitch meets an old Lua bug"
+duration = "About 25 minutes (08:47 to 09:12 UTC)"
+duration_hours = 0.42
+stat = "28%"
+stat_label = "of Cloudflare's HTTP traffic hit"
+category = "config"
+cause = "While raising a WAF buffer to protect against a React vulnerability, Cloudflare also turned off an internal test tool through its global configuration system, which reached the whole fleet in seconds. On the older FL1 proxy, a Lua bug failed when the killswitch hit an 'execute' rule, returning HTTP 500s."
+lesson = "Emergency changes are still changes. Even global config pushes need staged rollout, and the code paths behind killswitches need tests."
+source = "Cloudflare blog"
+source_url = "https://blog.cloudflare.com/5-december-2025-outage/"
+
+[[outage]]
+id = "cloudflare-byoip-2026"
+date = "2026-02-20"
+company = "Cloudflare"
+title = "An empty API parameter means 'delete everything'"
+duration = "About 5 hours (17:56 to 23:03 UTC)"
+duration_hours = 5.12
+stat = "~25%"
+stat_label = "of customers' BYOIP prefixes withdrawn"
+category = "software"
+cause = "A recurring cleanup task called an internal API with a pending_delete parameter that had no value. The server read the empty value as a request for all BYOIP prefixes, and the task withdrew about 1,100 of them along with their service bindings. Cloudflare said it was not a cyberattack."
+lesson = "An empty filter should match nothing, never everything. Add circuit breakers that pause automation when it withdraws too much, too fast."
+source = "Cloudflare blog"
+source_url = "https://blog.cloudflare.com/cloudflare-outage-february-20-2026/"
+
+[[outage]]
+id = "azure-west-us-2026"
+date = "2026-07-23"
+company = "Microsoft Azure"
+short = "Azure"
+title = "Maintenance on one device removes routes from many"
+duration = "Nearly five hours (14:44 to 19:41 UTC)"
+duration_hours = 4.95
+stat = "~5 h"
+stat_label = "of failed traffic in and out of West US"
+category = "config"
+cause = "During scheduled maintenance meant to isolate specific devices, a bug in the request conversion system marked additional devices as part of the event. IP routes were removed from more devices than intended between the datacenter and the wide-area network."
+lesson = "Check the scope of a maintenance request after automation expands it, not just before. Safety checks should consider devices together, not one at a time."
+source = "Petri, on Microsoft's preliminary review"
+source_url = "https://petri.com/microsoft-azure-outage-network-maintenance-error/"
+
+[[outage]]
+id = "google-cloud-london-2026"
+date = "2026-10-20"
+company = "Google Cloud"
+title = "A power event knocks out a London zone"
+duration = "Not stated; recovery for most workloads by 05:44 PDT"
+stat = "1 zone"
+stat_label = "europe-west2-b lost to a 'power event'"
+category = "hardware"
+cause = "Google said a 'power event' caused an outage in the europe-west2-b availability zone, bringing errors and intermittent network failures. UK services including Lloyds Bank, Revolut, Halifax, DPD and Royal Mail reported problems. This entry uses early reporting; check the source for updates."
+lesson = "A single zone can fail. Spread critical workloads across zones, and test that the remaining zones can absorb the load."
+source = "DatacenterDynamics"
+source_url = "https://www.datacenterdynamics.com/en/news/google-experiences-service-disruption-in-uk-cloud-region/"
